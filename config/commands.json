@@ -1,0 +1,81 @@
+{
+  "applications": {
+    "chrome": {
+      "aliases": ["google chrome", "chrome", "browser", "web browser"],
+      "windows_cmd": "chrome",
+      "process_name": "chrome.exe",
+      "linux_cmd": "google-chrome"
+    },
+    "edge": {
+      "aliases": ["microsoft edge", "edge", "ms edge"],
+      "windows_cmd": "msedge",
+      "process_name": "msedge.exe",
+      "linux_cmd": "microsoft-edge"
+    },
+    "notepad": {
+      "aliases": ["notepad", "text editor", "note pad"],
+      "windows_cmd": "notepad",
+      "process_name": "notepad.exe",
+      "linux_cmd": "gedit"
+    },
+    "calculator": {
+      "aliases": ["calculator", "calc"],
+      "windows_cmd": "calc",
+      "process_name": "CalculatorApp.exe",
+      "linux_cmd": "gnome-calculator"
+    },
+    "word": {
+      "aliases": ["microsoft word", "word", "winword"],
+      "windows_cmd": "winword",
+      "process_name": "WINWORD.EXE",
+      "linux_cmd": "libreoffice --writer"
+    },
+    "excel": {
+      "aliases": ["microsoft excel", "excel", "spreadsheet"],
+      "windows_cmd": "excel",
+      "process_name": "EXCEL.EXE",
+      "linux_cmd": "libreoffice --calc"
+    },
+    "explorer": {
+      "aliases": ["file explorer", "explorer", "my computer", "files"],
+      "windows_cmd": "explorer",
+      "process_name": "explorer.exe",
+      "linux_cmd": "xdg-open ~"
+    },
+    "settings": {
+      "aliases": ["windows settings", "settings", "system settings", "control panel"],
+      "windows_cmd": "start ms-settings:",
+      "process_name": "SystemSettings.exe",
+      "linux_cmd": "gnome-control-center"
+    },
+    "vlc": {
+      "aliases": ["vlc", "vlc media player", "media player", "video player"],
+      "windows_cmd": "vlc",
+      "process_name": "vlc.exe",
+      "linux_cmd": "vlc"
+    }
+  },
+  "websites": {
+    "google": "https://www.google.com",
+    "youtube": "https://www.youtube.com",
+    "wikipedia": "https://www.wikipedia.org",
+    "gmail": "https://mail.google.com",
+    "github": "https://github.com",
+    "news": "https://news.google.com"
+  },
+  "tamil_phrases": {
+    "குரோம் திற": "open chrome",
+    "நேரம் என்ன": "what time is it",
+    "தேதி என்ன": "what is the date",
+    "ஒலி கூட்டு": "increase volume",
+    "ஒலி குறை": "decrease volume",
+    "அமைதி": "mute sound",
+    "நிறுத்து": "stop listening"
+  },
+  "destructive_actions": [
+    "delete_file",
+    "shutdown",
+    "restart",
+    "log_off"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "assistant_name": "Nova Voice Assistant",
+  "version": "1.0.0",
+  "language": "en-IN",
+  "supported_languages": {
+    "en-IN": "English (India)",
+    "en-US": "English (US)",
+    "ta-IN": "Tamil (தமிழ்)"
+  },
+  "wake_words": [
+    "hello assistant",
+    "hey assistant",
+    "wake up",
+    "start listening",
+    "hello nova"
+  ],
+  "sleep_phrases": [
+    "stop listening",
+    "go to sleep",
+    "pause listening"
+  ],
+  "emergency_stop_phrases": [
+    "emergency stop",
+    "stop everything",
+    "abort now",
+    "cancel everything"
+  ],
+  "tts": {
+    "rate": 165,
+    "volume": 0.9,
+    "voice_gender": "female",
+    "interrupt_on_new_command": true
+  },
+  "speech_recognition": {
+    "engine": "google",
+    "energy_threshold": 300,
+    "dynamic_energy_threshold": true,
+    "pause_threshold": 0.8,
+    "phrase_time_limit": 10,
+    "timeout": 6
+  },
+  "ai": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "use_ai_fallback": true,
+    "max_tokens": 250,
+    "temperature": 0.2
+  },
+  "accessibility": {
+    "high_contrast": true,
+    "font_scale": 1.0,
+    "screen_reader_announcements": true,
+    "audio_chimes": true,
+    "confirm_destructive_actions": true
+  },
+  "gui": {
+    "enabled": true,
+    "theme": "accessible_light",
+    "window_width": 1200,
+    "window_height": 780
+  },
+  "logging": {
+    "level": "INFO",
+    "log_file": "assistant.log"
+  }
+}
