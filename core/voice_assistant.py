@@ -112,6 +112,11 @@ class VoiceAssistant:
         return response
 
     def _listen_loop(self) -> None:
+        if self.recognizer._recognizer is None:
+            logger.warning("Microphone speech recognition unavailable; staying in text/command mode.")
+            self.is_listening = False
+            self._emit("status", "Paused")
+            return
         while self.is_running and self.is_listening:
             text = self.recognizer.listen_once()
             if text is None:

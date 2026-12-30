@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Voice Assistant — Local Preview</title>
+  <style>
+    :root {
+      --primary: #101827;
+      --secondary: #2563EB;
+      --accent: #06B6D4;
+      --surface: #F8FAFC;
+      --surface-card: #FFFFFF;
+      --text: #111827;
+      --muted: #475569;
+      --navy-panel: #141C2B;
+      --navy-elevated: #293041;
+      --cyan-tint: #D8F6FF;
+      --error: #DC2626;
+      --success: #16A34A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 260px;
+      background: var(--primary);
+      color: #fff;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; }
+    .brand p { font-size: 13px; color: var(--cyan-tint); margin-top: 4px; }
+    .status-badge {
+      background: var(--navy-elevated);
+      color: #ECF0FF;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+    }
+    .dot.listening { background: var(--success); }
+    .dot.paused { background: #F59E0B; }
+    .nav-btn {
+      background: var(--navy-elevated);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--secondary); }
+    .nav-btn.danger { background: var(--error); margin-top: auto; }
+    .main {
+      flex: 1;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 960px;
+    }
+    .card {
+      background: var(--surface-card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(16, 24, 39, 0.06);
+    }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--secondary); color: #fff; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-dark:hover { background: var(--navy-elevated); }
+    .response-card {
+      background: var(--navy-panel);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      min-height: 110px;
+    }
+    .response-card h2 { color: var(--cyan-tint); font-size: 17px; margin-bottom: 8px; }
+    .response-card p { font-size: 16px; line-height: 1.5; }
+    .quick-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: #EEF0FF;
+      color: #002A78;
+      border: 1px solid #C7D2FE;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: #DBEAFE; }
+    .input-row { display: flex; gap: 10px; }
+    .input-row input {
+      flex: 1;
+      padding: 13px 16px;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .input-row input:focus { outline: none; border-color: var(--secondary); }
+    .hidden { display: none; }
+    .setting-group { margin-bottom: 18px; }
+    .setting-group label { display: block; font-weight: 700; margin-bottom: 6px; }
+    .log {
+      font-size: 13px;
+      color: var(--muted);
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Nova Voice</h1>
+      <p>Accessible AI Assistant</p>
+    </div>
+    <div class="status-badge">
+      <span id="statusDot" class="dot"></span>
+      <span id="statusText">Status: Idle</span>
+    </div>
+    <p id="micText" style="font-size:13px;color:var(--cyan-tint);padding-left:4px;">Mic: Ready (Browser Speech)</p>
+    <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="showTab('settings', this)">Settings</button>
+    <button class="nav-btn danger" onclick="emergencyStop()">Emergency Stop</button>
+  </aside>
+
+  <main class="main">
+    <section id="dashboard">
+      <div class="card controls">
+        <button class="btn btn-primary" onclick="startListening()">Start Listening (F5)</button>
+        <button class="btn btn-dark" onclick="stopListening()">Stop Listening (F6)</button>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2 style="font-size:17px;margin-bottom:6px;">Last Voice Command</h2>
+        <p id="lastCmd" style="font-size:15px;color:var(--muted);">Waiting for your command...</p>
+        <div class="quick-grid">
+          <button class="chip" onclick="runCommand('Hello assistant')">Hello assistant</button>
+          <button class="chip" onclick="runCommand('What time is it')">What time is it</button>
+          <button class="chip" onclick="runCommand('What is the date')">What is the date</button>
+          <button class="chip" onclick="runCommand('Open Chrome')">Open Chrome</button>
+          <button class="chip" onclick="runCommand('I want to write something')">I want to write something</button>
+          <button class="chip" onclick="runCommand('Create a folder called Projects')">Create folder Projects</button>
+          <button class="chip" onclick="runCommand('Shut down the computer')">Shut down (confirm)</button>
+          <button class="chip" onclick="runCommand('குரோம் திற')">தமிழ்: குரோம் திற</button>
+        </div>
+      </div>
+
+      <div class="response-card" style="margin-top:16px;">
+        <h2>Assistant Response</h2>
+        <p id="assistantResp">Welcome! Your voice assistant is ready. How can I help you?</p>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <form class="input-row" onsubmit="event.preventDefault(); submitInput();">
+          <input id="cmdInput" type="text" placeholder="Type a command and press Enter..." />
+          <button class="btn btn-primary" style="flex:0 0 auto;min-width:150px;" type="submit">Run Command</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="font-size:15px;margin-bottom:8px;">Command History</h3>
+        <div id="historyLog" class="log"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="card hidden">
+      <h2 style="font-size:22px;margin-bottom:18px;">Assistant Settings</h2>
+      <div class="setting-group">
+        <label for="rateRange">Voice Speaking Speed: <span id="rateVal">1.0</span>x</label>
+        <input id="rateRange" type="range" min="0.7" max="1.6" step="0.1" value="1.0" style="width:100%;" oninput="document.getElementById('rateVal').textContent=this.value" />
+      </div>
+      <div class="setting-group">
+        <label for="langSelect">Language</label>
+        <select id="langSelect" style="padding:10px 14px;border-radius:8px;font-size:15px;">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="speak('Settings saved.'); showTab('dashboard', document.querySelector('.nav-btn'));">Save & Back to Dashboard</button>
+    </section>
+  </main>
+
+  <script>
+    let pendingConfirm = null;
+    let recognition = null;
+
+    function setStatus(label, mode) {
+      document.getElementById('statusText').textContent = 'Status: ' + label;
+      const dot = document.getElementById('statusDot');
+      dot.className = 'dot ' + (mode || '');
+      document.getElementById('micText').textContent = mode === 'listening' ? 'Mic: Active' : 'Mic: Standby';
+    }
+
+    function speak(text) {
+      document.getElementById('assistantResp').textContent = text;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = parseFloat(document.getElementById('rateRange').value) || 1.0;
+        u.lang = document.getElementById('langSelect').value || 'en-IN';
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function logHistory(cmd, resp) {
+      const el = document.getElementById('historyLog');
+      const row = document.createElement('div');
+      row.textContent = `> "${cmd}" → ${resp}`;
+      el.prepend(row);
+    }
+
+    function runCommand(raw) {
+      const cmd = (raw || '').trim();
+      if (!cmd) return;
+      document.getElementById('lastCmd').textContent = cmd;
+      let norm = cmd.toLowerCase().replace('குரோம் திற', 'open chrome');
+      let resp = '';
+
+      if (norm.includes('emergency stop')) {
+        pendingConfirm = null;
+        setStatus('Paused', 'paused');
+        resp = 'Emergency stop activated. All actions halted and listening paused.';
+      } else if (pendingConfirm && (norm === 'yes' || norm === 'confirm')) {
+        resp = `Confirmed: ${pendingConfirm} (simulated in preview).`;
+        pendingConfirm = null;
+      } else if (pendingConfirm && (norm === 'no' || norm === 'cancel')) {
+        pendingConfirm = null;
+        resp = 'Cancelled. No action was taken.';
+      } else if (norm.includes('shut down') || norm.includes('shutdown')) {
+        pendingConfirm = 'shutdown';
+        resp = 'Are you sure you want to shutdown? Say yes to confirm or no to cancel.';
+      } else if (norm.includes('hello assistant') || norm.includes('wake up')) {
+        resp = 'Hello! I am listening. How can I help you?';
+      } else if (norm.includes('time')) {
+        resp = 'The current time is ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
+      } else if (norm.includes('date')) {
+        resp = 'Today is ' + new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '.';
+      } else if (norm.includes('write something')) {
+        resp = 'Would you like me to open Notepad or Microsoft Word?';
+      } else if (norm.includes('open chrome')) {
+        resp = 'Opening Chrome.';
+      } else if (norm.includes('create') && norm.includes('folder')) {
+        resp = 'The Projects folder has been created.';
+      } else if (norm.includes('help')) {
+        resp = 'You can ask me to open Chrome, check time or date, create folders, read PDFs, or say Emergency stop.';
+      } else {
+        resp = 'Command received: "' + cmd + '". Full desktop execution runs in the Windows Python app (main.py).';
+      }
+
+      speak(resp);
+      logHistory(cmd, resp);
+    }
+
+    function submitInput() {
+      const inp = document.getElementById('cmdInput');
+      runCommand(inp.value);
+      inp.value = '';
+    }
+
+    function startListening() {
+      setStatus('Listening', 'listening');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        speak('Browser microphone API is unavailable here. Use the command buttons or text box below.');
+        setStatus('Idle', '');
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = document.getElementById('langSelect').value;
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        runCommand(text);
+        setStatus('Idle', '');
+      };
+      recognition.onerror = () => setStatus('Paused', 'paused');
+      recognition.start();
+    }
+
+    function stopListening() {
+      if (recognition) recognition.stop();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setStatus('Paused', 'paused');
+    }
+
+    function emergencyStop() {
+      stopListening();
+      runCommand('emergency stop');
+    }
+
+    function showTab(id, btn) {
+      document.getElementById('dashboard').classList.toggle('hidden', id !== 'dashboard');
+      document.getElementById('settings').classList.toggle('hidden', id !== 'settings');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F5') { e.preventDefault(); startListening(); }
+      if (e.key === 'F6' || e.key === 'Escape') stopListening();
+    });
+  </script>
+</body>
+</html>
